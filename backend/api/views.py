@@ -22,7 +22,7 @@ def health(request):
     with connection.cursor() as cursor:
         cursor.execute('SELECT 1')
         cursor.fetchone()
-    return Response({'status': 'ok', 'database': 'sqlite3'})
+    return Response({'status': 'ok', 'database': connection.vendor})
 
 
 class DashboardView(APIView):
