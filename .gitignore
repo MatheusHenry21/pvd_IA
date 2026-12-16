@@ -6,8 +6,10 @@ backend/db.sqlite3
 backend/db.sqlite3-*
 dist/
 build/
+backend/staticfiles/
 .cache/
 .env*
+!.env.example
 .vite/
 vite.config.*.timestamp-*
 *.tsbuildinfo

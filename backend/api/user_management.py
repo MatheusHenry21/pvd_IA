@@ -17,6 +17,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from .models import UserProfile
+from rest_framework.authtoken.models import Token
 
 User = get_user_model()
 ROLE_CHOICES = ('administrador', 'operador')
@@ -221,6 +222,8 @@ class UserDetailView(APIView):
         if 'phone' in data:
             profile.phone = data['phone']
         profile.save()
+        if data.get('password'):
+            Token.objects.filter(user=user).delete()
         return Response(user_data(user))
 
     def delete(self, request, pk):

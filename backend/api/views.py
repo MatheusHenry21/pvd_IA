@@ -13,6 +13,7 @@ from rest_framework.permissions import IsAuthenticated
 from caixa.models import Caixa
 from produtos.models import Produto
 from vendas.models import Parcela, Venda
+from .models import CompanySettings
 
 
 @api_view(['GET'])
@@ -128,7 +129,8 @@ class DashboardView(APIView):
             })
 
         notifications = []
-        if low_stock_count:
+        company_settings = CompanySettings.current()
+        if low_stock_count and company_settings.notify_low_stock:
             low_stock_products = list(
                 Produto.objects.filter(active=True, stock__lte=F('minimum_stock'))
                 .order_by('stock', 'name')
@@ -148,7 +150,7 @@ class DashboardView(APIView):
             })
 
         overdue_amount = overdue_installments.aggregate(total=Sum('value'))['total'] or Decimal('0.00')
-        if overdue_count:
+        if overdue_count and company_settings.notify_overdue_credit:
             notifications.append({
                 'id': 'overdue-installments',
                 'title': 'Parcelas vencidas',
@@ -161,7 +163,7 @@ class DashboardView(APIView):
             closed_at__isnull=False,
             counted_value__isnull=False,
         ).order_by('-closed_at', '-id').first()
-        if last_closed_cash:
+        if last_closed_cash and company_settings.notify_cash_difference:
             closing_difference = last_closed_cash.counted_value - last_closed_cash.balance
             if closing_difference:
                 direction = 'sobra' if closing_difference > 0 else 'falta'
