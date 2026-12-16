@@ -2,11 +2,14 @@ import random
 from django.test import TestCase, override_settings
 from rest_framework.test import APIClient
 from .models import Categoria, Produto
+from django.contrib.auth import get_user_model
+from rest_framework.authtoken.models import Token
 
 @override_settings(DEBUG=True)
 class StressTests(TestCase):
     def setUp(self):
         self.client = APIClient()
+        self.client.force_authenticate(get_user_model().objects.create_user(username='stress-admin', password='Strong!Pass982', is_staff=True))
         Categoria.objects.create(name='QA-STRESS')
         self.data = dict(name='QA produto', code='QA-001', category='QA-STRESS', price='12.50', stock=3, active=True)
 
@@ -54,10 +57,14 @@ from django.test import TransactionTestCase
 class ConcurrentWriteTests(TransactionTestCase):
     def test_eight_simultaneous_duplicate_creates(self):
         Categoria.objects.create(name='QA-PARALLEL')
+        admin = get_user_model().objects.create_user(username='parallel-admin', password='Strong!Pass982', is_staff=True)
+        token = Token.objects.create(user=admin).key
         def create(_):
             close_old_connections()
             try:
-                response = APIClient(raise_request_exception=False).post('/api/produtos/', dict(name='QA parallel', code='QA-SAME', category='QA-PARALLEL', price='1.00', stock=1), format='json')
+                client = APIClient(raise_request_exception=False)
+                client.credentials(HTTP_AUTHORIZATION=f'Token {token}')
+                response = client.post('/api/produtos/', dict(name='QA parallel', code='QA-SAME', category='QA-PARALLEL', price='1.00', stock=1), format='json')
                 return response.status_code
             finally:
                 close_old_connections()

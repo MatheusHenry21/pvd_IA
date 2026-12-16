@@ -1,4 +1,3 @@
-from django.conf import settings
 from django.db import IntegrityError, OperationalError
 from rest_framework.response import Response
 from django.db.models.deletion import ProtectedError
@@ -13,7 +12,7 @@ from .serializers import ProdutoSerializer, CategoriaSerializer
 
 class LocalDevelopmentOrAuthenticated(BasePermission):
     def has_permission(self, request, view):
-        return settings.DEBUG or bool(request.user and request.user.is_authenticated)
+        return bool(request.user and request.user.is_authenticated)
 
 class ResilientModelViewSet(viewsets.ModelViewSet):
     def handle_exception(self, exc):

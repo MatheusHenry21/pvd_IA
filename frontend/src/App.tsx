@@ -57,7 +57,7 @@ export default function App() {
       {currentPage === 'caixa' && <Caixa {...pageProps} user={user} />}
       {currentPage === 'crediario' && <Crediario {...pageProps} />}
       {currentPage === 'reports' && user.role === 'administrador' && <Reports {...pageProps} />}
-      {currentPage === 'users' && user.role === 'administrador' && <Users {...pageProps} currentUserId={user.id} />}
+      {currentPage === 'users' && user.role === 'administrador' && <Users {...pageProps} currentUserId={user.id} onLogout={() => { void logout().catch(() => {}); setUser(null) }} />}
       {currentPage === 'settings' && <Settings {...pageProps} theme={theme} onThemeChange={setTheme} />}
     </Layout>
   )

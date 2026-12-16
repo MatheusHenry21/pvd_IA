@@ -4,6 +4,7 @@ import { authHeaders } from '../auth'
 interface Props {
   addToast: (type: 'success' | 'error' | 'warning' | 'info', msg: string) => void
   currentUserId: number
+  onLogout: () => void
 }
 
 type Role = 'administrador' | 'operador'
@@ -70,7 +71,7 @@ async function requestApi<T>(path: string, options: RequestInit = {}): Promise<T
   return data as T
 }
 
-export function Users({ addToast, currentUserId }: Props) {
+export function Users({ addToast, currentUserId, onLogout }: Props) {
   const [users, setUsers] = useState<ManagedUser[]>([])
   const [stats, setStats] = useState(EMPTY_STATS)
   const [count, setCount] = useState(0)
@@ -136,6 +137,11 @@ export function Users({ addToast, currentUserId }: Props) {
       })
       addToast('success', editing ? 'Usuário atualizado.' : 'Usuário cadastrado.')
       setShowForm(false)
+      if (editing?.id === currentUserId && form.password) {
+        addToast('info', 'Sua senha mudou. Entre novamente para continuar.')
+        onLogout()
+        return
+      }
       setReload(value => value + 1)
     } catch (reason) {
       addToast('error', reason instanceof Error ? reason.message : 'Não foi possível salvar o usuário.')

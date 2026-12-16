@@ -118,7 +118,7 @@ class SalesApiTests(TestCase):
                 client_id=client.pk if method == 'crediario' else None,
             )
             if method == 'crediario':
-                body.update(installment_count=1, first_due_date='2026-12-10')
+                body.update(installment_count=1, first_due_date='2027-01-10')
             if method == 'dinheiro':
                 body['cash_received'] = '30.00'
             response = self.api.post('/api/vendas/', body, format='json')
@@ -160,7 +160,7 @@ class SalesApiTests(TestCase):
             payment_method='crediario',
             client_id=client.pk,
             installment_count=2,
-            first_due_date='2026-12-10',
+            first_due_date='2027-01-10',
         ), format='json')
         self.assertEqual(sale_response.status_code, 201, sale_response.data)
         installment = Parcela.objects.filter(sale_id=sale_response.data['id']).order_by('number').first()
@@ -197,7 +197,7 @@ class SalesApiTests(TestCase):
             payment_method='crediario',
             client_id=client.pk,
             installment_count=1,
-            first_due_date='2026-12-10',
+            first_due_date='2027-01-10',
         ), format='json')
         installment = Parcela.objects.get(sale_id=sale_response.data['id'])
         self.caixa.is_open = False
@@ -218,7 +218,7 @@ class SalesApiTests(TestCase):
             payment_method='crediario',
             client_id=client.pk,
             installment_count=4,
-            first_due_date='2026-12-10',
+            first_due_date='2027-01-10',
         ), format='json')
         self.assertEqual(sale_response.status_code, 201, sale_response.data)
         installments = list(Parcela.objects.filter(sale_id=sale_response.data['id']).order_by('number'))
@@ -245,7 +245,7 @@ class SalesApiTests(TestCase):
             payment_method='crediario',
             client_id=client.pk,
             installment_count=1,
-            first_due_date='2026-12-10',
+            first_due_date='2027-01-10',
         ), format='json')
         installment = Parcela.objects.get(sale_id=sale_response.data['id'])
 
@@ -309,7 +309,7 @@ class SalesApiTests(TestCase):
 
         response = self.api.post(
             '/api/vendas/',
-            self.payload(payment_method='crediario', client_id=client.pk, first_due_date='2026-12-10'),
+            self.payload(payment_method='crediario', client_id=client.pk, first_due_date='2027-01-10'),
             format='json',
         )
 
